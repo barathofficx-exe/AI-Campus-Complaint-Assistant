@@ -397,73 +397,72 @@ elif page == "📝 Student Dashboard":
             placeholder="Example: College Wi-Fi is not working..."
         )
 
-        submitted = st.form_submit_button(
-            "🚀 Submit Complaint",
+        submitted = st.form_submit_button( "🚀 Submit Complaint",
             use_container_width=True
+           )
+    
+if submitted:
+
+    if not student_name.strip():
+        st.warning("Please enter your name.")
+
+    elif not complaint.strip():
+        st.warning("Please enter your complaint.")
+
+    elif len(complaint.strip()) < 10:
+        st.warning(
+            "Complaint is too short. Please enter at least 10 characters."
         )
 
-    if submitted:
+    elif len(complaint.strip().split()) < 3:
+        st.warning(
+            "Please describe your problem clearly using at least 3 words."
+        )
 
-        if student_name.strip() and complaint.strip():
+    else:
+        category = predict_category(complaint)
+        priority = predict_priority(complaint)
 
-            category = predict_category(complaint)
+        created_at = datetime.now().strftime(
+            "%Y-%m-%d %H:%M:%S"
+        )
 
-            priority = predict_priority(complaint)
+        cursor.execute("""
+        INSERT INTO complaints
+        (
+            student_name,
+            department,
+            complaint,
+            category,
+            priority,
+            created_at
+        )
+        VALUES (?, ?, ?, ?, ?, ?)
+        """, (
+            student_name.strip(),
+            department,
+            complaint.strip(),
+            category,
+            priority,
+            created_at
+        ))
 
-            created_at = datetime.now().strftime(
-                "%Y-%m-%d %H:%M:%S"
-            )
+        conn.commit()
 
-            cursor.execute("""
-            INSERT INTO complaints
-            (
-                student_name,
-                department,
-                complaint,
-                category,
-                priority,
-                created_at
-            )
-            VALUES (?, ?, ?, ?, ?, ?)
-            """, (
-                student_name.strip(),
-                department,
-                complaint.strip(),
-                category,
-                priority,
-                created_at
-            ))
+        st.success("Complaint submitted successfully!")
 
-            conn.commit()
+        st.subheader("🤖 AI Prediction Result")
 
-            st.success(
-                "Complaint submitted successfully!"
-            )
+        col1, col2 = st.columns(2)
 
-            st.subheader("🤖 AI Prediction Result")
+        with col1:
+            st.metric("Predicted Category", category)
 
-            col1, col2 = st.columns(2)
+        with col2:
+            st.metric("Suggested Priority", priority)
 
-            with col1:
-                st.metric(
-                    "Predicted Category",
-                    category
-                )
+        st.info("Your complaint has been saved successfully.")
 
-            with col2:
-                st.metric(
-                    "Suggested Priority",
-                    priority
-                )
-
-            st.info(
-                "Your complaint has been saved successfully."
-            )
-
-        else:
-            st.warning(
-                "Please enter your name and complaint."
-            )
 
 # =====================================
 # ADMIN LOGIN
@@ -473,12 +472,12 @@ elif page == "🔐 Admin Login":
 
     st.title("🔐 Admin Login")
 
-    ADMIN_PASSWORD = st.secrets["ADMIN_PASSWORD"]
+ADMIN_PASSWORD = st.secrets["ADMIN_PASSWORD"]
 
-    if "admin_logged_in" not in st.session_state:
+if "admin_logged_in" not in st.session_state:
         st.session_state.admin_logged_in = False
 
-    if not st.session_state.admin_logged_in:
+if not st.session_state.admin_logged_in:
 
         password = st.text_input(
             "Enter Admin Password",
@@ -498,7 +497,7 @@ elif page == "🔐 Admin Login":
             else:
                 st.error("Incorrect password!")
 
-    else:
+else:
 
         st.success("Welcome Admin!")
 
