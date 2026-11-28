@@ -473,7 +473,7 @@ elif page == "🔐 Admin Login":
 
     st.title("🔐 Admin Login")
 
-    ADMIN_PASSWORD = "admin123"
+    ADMIN_PASSWORD = st.secrets["ADMIN_PASSWORD"]
 
     if "admin_logged_in" not in st.session_state:
         st.session_state.admin_logged_in = False
