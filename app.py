@@ -468,16 +468,17 @@ if submitted:
 # ADMIN LOGIN
 # =====================================
 
+
 elif page == "🔐 Admin Login":
 
     st.title("🔐 Admin Login")
 
-ADMIN_PASSWORD = st.secrets["ADMIN_PASSWORD"]
+    ADMIN_PASSWORD = st.secrets["ADMIN_PASSWORD"]
 
-if "admin_logged_in" not in st.session_state:
+    if "admin_logged_in" not in st.session_state:
         st.session_state.admin_logged_in = False
 
-if not st.session_state.admin_logged_in:
+    if not st.session_state.admin_logged_in:
 
         password = st.text_input(
             "Enter Admin Password",
@@ -487,33 +488,23 @@ if not st.session_state.admin_logged_in:
         if st.button("Login"):
 
             if password == ADMIN_PASSWORD:
-
                 st.session_state.admin_logged_in = True
-
                 st.success("Login successful!")
-
                 st.rerun()
 
             else:
                 st.error("Incorrect password!")
 
-else:
+    else:
 
         st.success("Welcome Admin!")
 
         if st.button("Logout"):
-
             st.session_state.admin_logged_in = False
-
             st.rerun()
 
         st.divider()
-
         st.title("🛠️ Admin Dashboard")
-
-        # =====================================
-        # ADMIN DATA
-        # =====================================
 
         admin_data = pd.read_sql_query("""
         SELECT
@@ -533,24 +524,9 @@ else:
 
         total = len(admin_data)
 
-        pending = (
-            (admin_data["status"] == "Pending").sum()
-            if not admin_data.empty else 0
-        )
-
-        progress = (
-            (admin_data["status"] == "In Progress").sum()
-            if not admin_data.empty else 0
-        )
-
-        resolved = (
-            (admin_data["status"] == "Resolved").sum()
-            if not admin_data.empty else 0
-        )
-
-        # =====================================
-        # DASHBOARD METRICS
-        # =====================================
+        pending = (admin_data["status"] == "Pending").sum()
+        progress = (admin_data["status"] == "In Progress").sum()
+        resolved = (admin_data["status"] == "Resolved").sum()
 
         col1, col2, col3, col4 = st.columns(4)
 
@@ -560,11 +536,6 @@ else:
         col4.metric("Resolved", resolved)
 
         st.divider()
-
-        # =====================================
-        # SEARCH AND FILTER
-        # =====================================
-
         st.subheader("📋 All Student Complaints")
 
         if not admin_data.empty:
@@ -575,50 +546,33 @@ else:
 
             filter_status = st.selectbox(
                 "Filter by Status",
-                [
-                    "All",
-                    "Pending",
-                    "In Progress",
-                    "Resolved"
-                ]
+                ["All", "Pending", "In Progress", "Resolved"]
             )
 
             filter_priority = st.selectbox(
                 "Filter by Priority",
-                [
-                    "All",
-                    "High",
-                    "Medium",
-                    "Low"
-                ]
+                ["All", "High", "Medium", "Low"]
             )
 
             filtered_data = admin_data.copy()
 
             if search.strip():
-
                 filtered_data = filtered_data[
                     filtered_data["student_name"].str.contains(
-                        search,
-                        case=False,
-                        na=False
+                        search, case=False, na=False
                     )
                     |
                     filtered_data["complaint"].str.contains(
-                        search,
-                        case=False,
-                        na=False
+                        search, case=False, na=False
                     )
                 ]
 
             if filter_status != "All":
-
                 filtered_data = filtered_data[
                     filtered_data["status"] == filter_status
                 ]
 
             if filter_priority != "All":
-
                 filtered_data = filtered_data[
                     filtered_data["priority"] == filter_priority
                 ]
@@ -629,12 +583,7 @@ else:
                 hide_index=True
             )
 
-            # =====================================
-            # STATUS UPDATE
-            # =====================================
-
             st.divider()
-
             st.subheader("✏️ Update Complaint Status")
 
             selected_id = st.selectbox(
@@ -644,11 +593,7 @@ else:
 
             new_status = st.selectbox(
                 "Select New Status",
-                [
-                    "Pending",
-                    "In Progress",
-                    "Resolved"
-                ]
+                ["Pending", "In Progress", "Resolved"]
             )
 
             if st.button("Update Status"):
@@ -662,19 +607,10 @@ else:
                 """, (selected_id, new_status))
 
                 conn.commit()
-
-                st.success(
-                    "Complaint status updated successfully!"
-                )
-
+                st.success("Complaint status updated successfully!")
                 st.rerun()
 
-            # =====================================
-            # CSV DOWNLOAD
-            # =====================================
-
             st.divider()
-
             st.subheader("📥 Download Reports")
 
             csv_data = admin_data.to_csv(
@@ -688,39 +624,21 @@ else:
                 mime="text/csv"
             )
 
-            # =====================================
-            # ANALYTICS
-            # =====================================
-
             st.divider()
-
             st.title("📊 Complaint Analytics")
 
             col1, col2 = st.columns(2)
 
             with col1:
-
                 st.subheader("Priority Analysis")
-
-                st.bar_chart(
-                    admin_data["priority"].value_counts()
-                )
+                st.bar_chart(admin_data["priority"].value_counts())
 
             with col2:
-
                 st.subheader("Status Analysis")
-
-                st.bar_chart(
-                    admin_data["status"].value_counts()
-                )
+                st.bar_chart(admin_data["status"].value_counts())
 
             st.subheader("Category Analysis")
-
-            st.bar_chart(
-                admin_data["category"].value_counts()
-            )
+            st.bar_chart(admin_data["category"].value_counts())
 
         else:
-
             st.info("No complaints available yet.")
-
